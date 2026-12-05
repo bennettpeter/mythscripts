@@ -27,6 +27,7 @@ if [[ "$today" == Sat* ]]; then
     if [[ -f $DATADIR/dbbackup_date ]]; then
         prev_dbbackup=`cat $DATADIR/dbbackup_date`
     fi
+    rc=0
     if [[ "$prev_dbbackup" != "$today" ]] ; then
         # Reboot the ceton infinitv
         if [[ "$USE_CETON" == true ]] ; then
@@ -40,18 +41,29 @@ if [[ "$today" == Sat* ]]; then
         if [[ "$rc" != 0 ]] ; then
             "$scriptpath/notify.py" "Database Backup failed" "mythtv_dbbackup.sh"
         fi
-        # Run roamexport to keep portable drive up to date.
+    fi
+    # check for mythbackup run
+    prev_mythbackup=
+    if [[ -f $DATADIR/mythbackup_date ]]; then
+        prev_mythbackup=`cat $DATADIR/mythbackup_date`
+    fi
+    if [[ "$prev_mythbackup" != "$today" && "$rc" == 0 ]] ; then
+        # Run mythbackup to keep backup drive up to date.
         # This must be run here to ensure consistent with DB backup above
-        $scriptpath/roamexport.sh
+        echo $DATE "Running mythbackup."
+        echo $today > $DATADIR/mythbackup_date
+        $scriptpath/mythbackup.sh
         rc=$?
         if [[ "$rc" != 0 ]] ; then
-            "$scriptpath/notify.py" "roamexport failed" "roamexport.sh"
+            "$scriptpath/notify.py" "mythbackup failed" "mythbackup.sh"
         fi
-        # Video cleanup
-        $scriptpath/videocleanup.sh >> $LOGDIR/videocleanup.log 2>&1
-        rc=$?
-        if [[ "$rc" != 0 ]] ; then
-            "$scriptpath/notify.py" "videocleanup failed" "videocleanup.sh"
+        if [[ "$rc" == 0 ]] ; then
+            # Video cleanup
+            $scriptpath/videocleanup.sh >> $LOGDIR/videocleanup.log 2>&1
+            rc=$?
+            if [[ "$rc" != 0 ]] ; then
+                "$scriptpath/notify.py" "videocleanup failed" "videocleanup.sh"
+            fi
         fi
     fi
 fi
