@@ -319,7 +319,7 @@ else
 fi
 
 cp -avf install/home/bin /home/$SUDO_USER/
-cp -avf install/home/.unison /home/$SUDO_USER/
+# cp -avf install/home/.unison /home/$SUDO_USER/
 
 # Remove automatic weekly db backup
 if [[ -f /etc/cron.weekly/mythtv-database ]] ; then
