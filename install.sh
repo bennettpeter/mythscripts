@@ -232,11 +232,6 @@ if [[ `ps -p1 -o comm --no-headers` == systemd ]] ; then
     sudo mkdir -p /etc/systemd/logind.conf.d/
     cp install/etc/systemd/logind.conf.d/50-lid.conf /etc/systemd/logind.conf.d/50-lid.conf
 
-    if ! grep ^HandlePowerKey /etc/systemd/logind.conf ; then
-        echo "HandlePowerKey=ignore" | tee -a /etc/systemd/logind.conf
-        daemonrestart=Y
-    fi
-    
     mkdir -p /etc/apport/report-ignore
     cp install/etc/apport/report-ignore/* /etc/apport/report-ignore/
     
