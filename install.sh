@@ -228,6 +228,10 @@ if [[ `ps -p1 -o comm --no-headers` == systemd ]] ; then
         fi
     fi
 
+    # Prevent lid closing from suspending system before login
+    sudo mkdir -p /etc/systemd/logind.conf.d/
+    cp install/etc/systemd/logind.conf.d/50-lid.conf /etc/systemd/logind.conf.d/50-lid.conf
+
     if ! grep ^HandlePowerKey /etc/systemd/logind.conf ; then
         echo "HandlePowerKey=ignore" | tee -a /etc/systemd/logind.conf
         daemonrestart=Y
