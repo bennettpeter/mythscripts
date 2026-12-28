@@ -230,7 +230,7 @@ if [[ `ps -p1 -o comm --no-headers` == systemd ]] ; then
 
     # Prevent lid closing from suspending system before login
     sudo mkdir -p /etc/systemd/logind.conf.d/
-    cp install/etc/systemd/logind.conf.d/50-lid.conf /etc/systemd/logind.conf.d/50-lid.conf
+    cp install/etc/systemd/logind.conf.d/*.conf /etc/systemd/logind.conf.d/
 
     mkdir -p /etc/apport/report-ignore
     cp install/etc/apport/report-ignore/* /etc/apport/report-ignore/
