@@ -20,6 +20,11 @@ date
 # Get DB password
 . $scriptpath/getconfig.sh
 
+limit=3
+if [[ "$COMSKIP_LIMIT" != "" ]] ; then
+    limit=$COMSKIP_LIMIT
+fi
+
 mysqlcmd="mysql --user=$DBUserName --password=$DBPassword --host=$DBHostName --batch --column-names=FALSE $DBName"
 
 # Format of comskip_shows.txt
@@ -38,7 +43,7 @@ FROM recordedmarkup right outer join recorded using (chanid, starttime)
 where recgroup not in ('Deleted','Shorts') and watched = 0 and title = '$stitle'
 group by basename, recorded.chanid, recorded.starttime, recgroup, title, subtitle, originalairdate
 order by if (originalairdate < "1920-01-01", recorded.starttime, originalairdate), season, episode
-limit 3;
+limit $limit;
 EOF
         while IFS=$'\t' read -r basename chanid starttime recgroup title done originalairdate subtitle extra ; do
             echo "Found $title - $subtitle, skip done = $done"
@@ -57,7 +62,7 @@ FROM filemarkup right outer join videometadata using (filename)
 WHERE watched = 0 AND title = '$stitle'
 group by filename, title, subtitle
 order by filename
-limit 3;
+limit $limit;
 EOF
         while IFS=$'\t' read -r filename title done subtitle extra ; do
             echo "Found $title - $subtitle, skip done = $done"
